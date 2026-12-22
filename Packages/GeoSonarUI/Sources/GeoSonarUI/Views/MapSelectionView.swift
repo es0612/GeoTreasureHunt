@@ -7,40 +7,45 @@ public struct MapSelectionView: View {
     // MARK: - Properties
     
     @State private var viewModel: MapSelectionViewModel
+    /// 地図を選んでセッションができたら呼ぶ。画面の移動は呼び出し側（AppFlowModel）が決める
+    private let onMapSelected: @MainActor (TreasureMap, GameSession) -> Void
     
     // MARK: - Initialization
     
-    public init(viewModel: MapSelectionViewModel) {
+    public init(
+        viewModel: MapSelectionViewModel,
+        onMapSelected: @escaping @MainActor (TreasureMap, GameSession) -> Void = { _, _ in }
+    ) {
         self._viewModel = State(initialValue: viewModel)
+        self.onMapSelected = onMapSelected
     }
     
     // MARK: - Body
     
+    // NavigationStack は呼び出し側に置く。ここで NavigationView を持つと、
+    // 探索画面へ進む道が入れ子になって効かない（#5）
     public var body: some View {
-        NavigationView {
-            Group {
-                if viewModel.isLoading {
-                    loadingView
-                } else if let errorMessage = viewModel.errorMessage {
-                    errorView(errorMessage)
-                } else if viewModel.availableMaps.isEmpty {
-                    emptyStateView
-                } else {
-                    mapListView
-                }
-            }
-            .navigationTitle("宝の地図")
-#if os(iOS)
-            .navigationBarTitleDisplayMode(.large)
-#endif
-            .task {
-                await viewModel.loadMaps()
-            }
-            .refreshable {
-                await viewModel.loadMaps()
+        Group {
+            if viewModel.isLoading {
+                loadingView
+            } else if let errorMessage = viewModel.errorMessage {
+                errorView(errorMessage)
+            } else if viewModel.availableMaps.isEmpty {
+                emptyStateView
+            } else {
+                mapListView
             }
         }
-        .accessibilityLabel("Map Selection Screen")
+        .navigationTitle("宝の地図")
+#if os(iOS)
+        .navigationBarTitleDisplayMode(.large)
+#endif
+        .task {
+            await viewModel.loadMaps()
+        }
+        .refreshable {
+            await viewModel.loadMaps()
+        }
     }
     
     // MARK: - Private Views
@@ -107,9 +112,8 @@ public struct MapSelectionView: View {
         List(viewModel.availableMaps) { map in
             MapRowView(treasureMap: map) {
                 Task {
-                    let _ = await viewModel.selectMap(map)
-                    // Navigation to exploration view would be handled by parent
-                    // For now, we just create the session
+                    let session = await viewModel.selectMap(map)
+                    onMapSelected(map, session)
                 }
             }
             .listRowSeparator(.hidden)

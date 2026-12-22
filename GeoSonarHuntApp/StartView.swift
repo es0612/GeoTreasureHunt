@@ -1,0 +1,59 @@
+import SwiftUI
+import GeoSonarCore
+
+/// 起動画面。ここから地図選択と設定へ進む（#5）
+struct StartView: View {
+    let onStart: @MainActor () -> Void
+    let onSettings: @MainActor () -> Void
+
+    var body: some View {
+        VStack(spacing: 24) {
+            Spacer()
+
+            Image(systemName: "location.magnifyingglass")
+                .font(.system(size: 72))
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+
+            Text("Geo Sonar Hunt")
+                .font(.largeTitle)
+                .fontWeight(.bold)
+
+            Text("公園にかくれた宝を、ダウジングとソナーで探そう")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+
+            Spacer()
+
+            Button(action: onStart) {
+                Text("宝探しを始める")
+                    .font(.headline)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("startHuntButton")
+
+            Text("Version: \(GeoSonarCore.version)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button(action: onSettings) {
+                    Image(systemName: "gearshape")
+                }
+                .accessibilityLabel("設定")
+                .accessibilityIdentifier("settingsButton")
+            }
+        }
+    }
+}
+
+#Preview {
+    NavigationStack {
+        StartView(onStart: {}, onSettings: {})
+    }
+}
