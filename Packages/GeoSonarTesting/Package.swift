@@ -4,7 +4,9 @@ import PackageDescription
 let package = Package(
     name: "GeoSonarTesting",
     platforms: [
-        .iOS(.v17)
+        .iOS(.v17),
+        // macOS は `swift test` 用。Intel の Mac では既定の最低版が 10.13 で、async が使えずビルドできない
+        .macOS(.v14)
     ],
     products: [
         .library(
