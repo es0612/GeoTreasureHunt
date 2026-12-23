@@ -8,6 +8,15 @@ import GeoSonarTesting
 @Suite("ExplorationViewModel Tests")
 struct ExplorationViewModelTests {
     
+    /// 位置の知らせから計算し直しまでは Task 1 つ分遅れるので、条件が満たされるまで最大 1 秒待つ
+    @MainActor
+    private func waitUntil(_ condition: () -> Bool) async {
+        for _ in 0..<100 {
+            if condition() { return }
+            try? await Task.sleep(for: .milliseconds(10))
+        }
+    }
+    
     // MARK: - Test Data
     
     private func createTestTreasure() -> Treasure {
@@ -146,8 +155,8 @@ struct ExplorationViewModelTests {
         let testLocation = CLLocation(latitude: 35.7140, longitude: 139.7750)
         mockLocationService.simulateLocationUpdate(testLocation)
         
-        // Wait for the location update to be processed
-        await viewModel.handleLocationUpdate()
+        // 位置の更新を受けると、手で呼ばなくても計算し直す（#6）
+        await waitUntil { viewModel.distanceToTreasure > 0 }
         
         #expect(viewModel.nearestTreasure?.id == testTreasure.id)
         #expect(viewModel.distanceToTreasure == 50.0)
@@ -198,7 +207,7 @@ struct ExplorationViewModelTests {
         let testLocation = CLLocation(latitude: 35.7140, longitude: 139.7750)
         mockLocationService.simulateLocationUpdate(testLocation)
         
-        await viewModel.handleLocationUpdate()
+        await waitUntil { !mockExplorationService.findNearestTreasureCalls.isEmpty }
         
         // Should not find any treasures since the only one is discovered
         #expect(viewModel.nearestTreasure == nil)
@@ -472,5 +481,125 @@ struct ExplorationViewModelTests {
         viewModel.stopLocationTracking()
         
         #expect(mockLocationService.isLocationUpdating == false)
+    }
+    
+    // MARK: - 位置・向きの更新で計算し直す（#6）
+    
+    @MainActor
+    private func makeViewModel(
+        locationService: MockLocationService,
+        explorationService: MockExplorationService,
+        map: TreasureMap
+    ) -> ExplorationViewModel {
+        ExplorationViewModel(
+            gameSession: createTestGameSession(),
+            treasureMap: map,
+            gameSettings: .default,
+            locationService: locationService,
+            explorationService: explorationService,
+            feedbackService: MockFeedbackService(),
+            progressRepository: MockGameProgressRepository()
+        )
+    }
+    
+    @Test("歩いて位置が変わるたびに、距離が出し直される")
+    @MainActor
+    func distanceFollowsLocation() async throws {
+        let location = MockLocationService()
+        let exploration = MockExplorationService()
+        let map = createTestTreasureMap()
+        exploration.mockNearestTreasure = map.treasures.first
+        let viewModel = makeViewModel(locationService: location, explorationService: exploration, map: map)
+        
+        exploration.mockDistance = 143
+        location.simulateLocationUpdate(CLLocation(latitude: 35.7140, longitude: 139.7750))
+        await waitUntil { viewModel.distanceToTreasure == 143 }
+        #expect(viewModel.distanceToTreasure == 143)
+        
+        exploration.mockDistance = 80
+        exploration.mockDirection = 200
+        location.simulateLocationUpdate(CLLocation(latitude: 35.7144, longitude: 139.7751))
+        await waitUntil { viewModel.distanceToTreasure == 80 }
+        #expect(viewModel.distanceToTreasure == 80)
+        #expect(viewModel.directionToTreasure == 200)
+    }
+    
+    @Test("1 回の位置の更新では、計算は 1 回だけ")
+    @MainActor
+    func oneUpdateRecalculatesOnce() async throws {
+        let location = MockLocationService()
+        let exploration = MockExplorationService()
+        let map = createTestTreasureMap()
+        exploration.mockNearestTreasure = map.treasures.first
+        exploration.mockDistance = 50
+        // 画面が持っている間だけ知らせを受けるので、テストの終わりまで持っておく
+        let viewModel = makeViewModel(locationService: location, explorationService: exploration, map: map)
+        
+        location.simulateLocationUpdate(CLLocation(latitude: 35.7140, longitude: 139.7750))
+        await waitUntil { !exploration.calculateDistanceCalls.isEmpty }
+        try await Task.sleep(for: .milliseconds(50))
+        #expect(exploration.calculateDistanceCalls.count == 1)
+        withExtendedLifetime(viewModel) {}
+    }
+    
+    @Test("端末の向きが変わると、向きが画面に渡る")
+    @MainActor
+    func headingFollowsDevice() async throws {
+        let location = MockLocationService()
+        let viewModel = makeViewModel(
+            locationService: location,
+            explorationService: MockExplorationService(),
+            map: createTestTreasureMap()
+        )
+        #expect(viewModel.deviceHeading == nil)
+        
+        location.simulateHeadingUpdate(120)
+        await waitUntil { viewModel.deviceHeading == 120 }
+        #expect(viewModel.deviceHeading == 120)
+    }
+    
+    @Test("位置の許可があとから出たら、そこで追跡を始める")
+    @MainActor
+    func startsTrackingWhenPermissionArrivesLate() async throws {
+        let location = MockLocationService()
+        location.grantsPermissionOnRequest = false
+        let viewModel = makeViewModel(
+            locationService: location,
+            explorationService: MockExplorationService(),
+            map: createTestTreasureMap()
+        )
+        
+        await viewModel.startLocationTracking()
+        #expect(location.isLocationUpdating == false)
+        
+        #if os(iOS)
+        location.simulateAuthorizationChange(.authorizedWhenInUse)
+        #else
+        location.simulateAuthorizationChange(.authorizedAlways)
+        #endif
+        await waitUntil { location.isLocationUpdating }
+        #expect(location.isLocationUpdating)
+    }
+    
+    @Test("追跡をやめた後に許可が変わっても、勝手に始めない")
+    @MainActor
+    func doesNotRestartAfterStop() async throws {
+        let location = MockLocationService()
+        location.grantsPermissionOnRequest = false
+        let viewModel = makeViewModel(
+            locationService: location,
+            explorationService: MockExplorationService(),
+            map: createTestTreasureMap()
+        )
+        
+        await viewModel.startLocationTracking()
+        viewModel.stopLocationTracking()
+        #if os(iOS)
+        location.simulateAuthorizationChange(.authorizedWhenInUse)
+        #else
+        location.simulateAuthorizationChange(.authorizedAlways)
+        #endif
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(location.isLocationUpdating == false)
     }
 }

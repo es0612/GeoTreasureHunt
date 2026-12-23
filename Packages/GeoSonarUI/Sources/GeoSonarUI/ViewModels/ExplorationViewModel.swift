@@ -29,6 +29,8 @@ public final class ExplorationViewModel: Sendable {
     public private(set) var nearestTreasure: Treasure?
     public private(set) var directionToTreasure: Double = 0.0
     public private(set) var distanceToTreasure: Double = 0.0
+    /// 端末が向いている方角（北から時計回りの度）。取れないときは nil で、針は北が上のまま
+    public private(set) var deviceHeading: Double?
     
     // MARK: - UI State
     
@@ -40,6 +42,10 @@ public final class ExplorationViewModel: Sendable {
     // MARK: - Private Properties
     
     private var cancellables = Set<AnyCancellable>()
+    /// 探索画面が位置の追跡を始めたか。許可があとから出たときに、ここを見て追跡を始め直す
+    private var isTrackingRequested = false
+    /// 変更の知らせがまとめて来ても、計算し直すのは 1 回にする
+    private var isRecalculationScheduled = false
     
     // MARK: - Initialization
     
@@ -138,6 +144,7 @@ public final class ExplorationViewModel: Sendable {
     
     /// Starts location tracking and requests permission if needed
     public func startLocationTracking() async {
+        isTrackingRequested = true
         // Check current authorization status
         updateLocationPermissionStatus()
         
@@ -172,11 +179,13 @@ public final class ExplorationViewModel: Sendable {
     
     /// Stops location tracking
     public func stopLocationTracking() {
+        isTrackingRequested = false
         locationService.stopLocationUpdates()
     }
     
     /// Handles location updates and recalculates treasure information
     public func handleLocationUpdate() async {
+        deviceHeading = locationService.currentHeading
         guard let currentLocation = locationService.currentLocation else {
             nearestTreasure = nil
             directionToTreasure = 0.0
@@ -259,9 +268,42 @@ public final class ExplorationViewModel: Sendable {
     // MARK: - Private Methods
     
     private func setupLocationObservation() {
-        // For now, we'll handle location updates manually
-        // In a real implementation, we would set up proper observation
-        // This is a limitation of the current mock setup
+        observeChanges(of: locationService)
+    }
+    
+    /// 位置・向き・許可が変わるたびに、距離と方角を計算し直す（#6）。
+    /// objectWillChange は値が入る前に届くので、Task で 1 回待ってから読む
+    private func observeChanges<Service: LocationServiceProtocol>(of service: Service) {
+        service.objectWillChange
+            .sink { [weak self] _ in
+                self?.scheduleRecalculation()
+            }
+            .store(in: &cancellables)
+    }
+    
+    /// 位置を 1 回受け取ると currentLocation と isGPSSignalWeak の 2 つが変わるので、まとめて 1 回にする
+    private func scheduleRecalculation() {
+        guard !isRecalculationScheduled else { return }
+        isRecalculationScheduled = true
+        Task { @MainActor [weak self] in
+            guard let self else { return }
+            self.isRecalculationScheduled = false
+            await self.handleLocationServiceChange()
+        }
+    }
+    
+    private func handleLocationServiceChange() async {
+        // 許可の確認に 0.5 秒より長くかかったときは、許可が出たここで追跡を始める
+        if isTrackingRequested && !locationService.isLocationUpdating {
+            updateLocationPermissionStatus()
+            if isLocationPermissionGranted {
+                try? locationService.startLocationUpdates()
+                if locationService.isLocationUpdating, currentError == .locationPermissionDenied {
+                    await errorHandler.clearError()
+                }
+            }
+        }
+        await handleLocationUpdate()
     }
     
     private func updateLocationPermissionStatus() {

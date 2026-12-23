@@ -195,4 +195,35 @@ struct DowsingCompassViewTests {
         #expect(direction1 > 350.0)
         #expect(direction2 < 10.0)
     }
+    
+    // MARK: - 端末の向き（#6）
+    
+    @Test("向きが取れないときは、針は宝の方角そのまま・文字盤は回さない")
+    func needleWithoutHeading() {
+        #expect(DowsingCompassView.needleRotation(direction: 90, heading: nil) == 90)
+        #expect(DowsingCompassView.dialRotation(heading: nil) == 0)
+    }
+    
+    @Test("東を向いて東の宝を見ると、針は画面の上を指す")
+    func needleFacingTreasure() {
+        #expect(DowsingCompassView.needleRotation(direction: 90, heading: 90) == 0)
+    }
+    
+    @Test("北を向いて東の宝なら右、南を向いて東の宝なら左を指す")
+    func needleRelativeToHeading() {
+        #expect(DowsingCompassView.needleRotation(direction: 90, heading: 0) == 90)
+        #expect(DowsingCompassView.needleRotation(direction: 90, heading: 180) == 270)
+    }
+    
+    @Test("0 度をまたいでも 0〜360 に収まる")
+    func needleWrapsAround() {
+        #expect(DowsingCompassView.needleRotation(direction: 10, heading: 350) == 20)
+        #expect(DowsingCompassView.needleRotation(direction: 350, heading: 10) == 340)
+    }
+    
+    @Test("文字盤は端末の向きの分だけ逆に回り、N が本当の北を指す")
+    func dialCountersHeading() {
+        #expect(DowsingCompassView.dialRotation(heading: 90) == 270)
+        #expect(DowsingCompassView.dialRotation(heading: 0) == 0)
+    }
 }

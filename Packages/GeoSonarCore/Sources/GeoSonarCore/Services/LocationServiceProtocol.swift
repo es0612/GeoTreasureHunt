@@ -18,6 +18,9 @@ public protocol LocationServiceProtocol: ObservableObject {
     /// Whether GPS signal is weak or unavailable
     var isGPSSignalWeak: Bool { get }
     
+    /// 端末が向いている方角（北から時計回りの度、0〜360）。コンパスが無い・まだ取れていないときは nil（#6）
+    var currentHeading: Double? { get }
+    
     /// Request location permission from the user
     func requestLocationPermission()
     

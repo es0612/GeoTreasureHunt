@@ -134,7 +134,7 @@ public struct ExplorationView: View {
     private var dowsingInterface: some View {
         VStack(spacing: 20) {
             // Dowsing Compass
-            DowsingCompassView(direction: viewModel.directionToTreasure)
+            DowsingCompassView(direction: viewModel.directionToTreasure, heading: viewModel.deviceHeading)
             
             // Distance Information
             if viewModel.distanceToTreasure > 0 {
