@@ -1,6 +1,5 @@
 import SwiftUI
 import GeoSonarCore
-import GeoSonarTesting
 
 /// Settings view for configuring audio and haptic feedback
 @available(iOS 15.0, macOS 14.0, *)
