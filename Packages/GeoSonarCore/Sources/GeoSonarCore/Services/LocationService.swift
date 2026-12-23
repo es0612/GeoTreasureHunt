@@ -12,6 +12,7 @@ public final class LocationService: NSObject, LocationServiceProtocol {
     @Published public var authorizationStatus: CLAuthorizationStatus = .notDetermined
     @Published public var isLocationUpdating: Bool = false
     @Published public var isGPSSignalWeak: Bool = false
+    @Published public var currentHeading: Double?
     
     // MARK: - Performance Optimization Properties
     public var updateInterval: TimeInterval = 1.0
@@ -76,11 +77,21 @@ public final class LocationService: NSObject, LocationServiceProtocol {
         
         // Start location updates
         locationManager.startUpdatingLocation()
+        #if os(iOS)
+        // 針を端末の向きに合わせるため、向きも受け取る（#6）。5 度より小さい揺れは無視する
+        if CLLocationManager.headingAvailable() {
+            locationManager.headingFilter = 5
+            locationManager.startUpdatingHeading()
+        }
+        #endif
         isLocationUpdating = true
     }
     
     public func stopLocationUpdates() {
         locationManager.stopUpdatingLocation()
+        #if os(iOS)
+        locationManager.stopUpdatingHeading()
+        #endif
         updateTimer?.invalidate()
         updateTimer = nil
         isLocationUpdating = false
@@ -227,6 +238,18 @@ extension LocationService: CLLocationManagerDelegate {
             await optimizeUpdateFrequency()
         }
     }
+    
+    #if os(iOS)
+    public nonisolated func locationManager(_ manager: CLLocationManager, didUpdateHeading newHeading: CLHeading) {
+        // 精度が負の値なら、向きは使えない（Apple の CLHeading.headingAccuracy の説明による）
+        guard newHeading.headingAccuracy >= 0 else { return }
+        // 真北が取れればそれを、取れなければ磁北を使う
+        let heading = newHeading.trueHeading >= 0 ? newHeading.trueHeading : newHeading.magneticHeading
+        Task { @MainActor in
+            currentHeading = heading
+        }
+    }
+    #endif
     
     public nonisolated func locationManager(_ manager: CLLocationManager, didFailWithError error: Error) {
         // Handle location errors

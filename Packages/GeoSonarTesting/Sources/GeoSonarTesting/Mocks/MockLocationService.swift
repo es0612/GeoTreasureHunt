@@ -13,6 +13,7 @@ public final class MockLocationService: LocationServiceProtocol {
     @Published public var authorizationStatus: CLAuthorizationStatus = .notDetermined
     @Published public var isLocationUpdating: Bool = false
     @Published public var isGPSSignalWeak: Bool = false
+    @Published public var currentHeading: Double?
     
     // MARK: - Mock Control Properties
     public var shouldThrowOnStartUpdates: Bool = false
@@ -20,6 +21,8 @@ public final class MockLocationService: LocationServiceProtocol {
     public var permissionRequestCallback: (() -> Void)?
     public var startUpdatesCallback: (() -> Void)?
     public var stopUpdatesCallback: (() -> Void)?
+    /// false にすると、許可を求めても「まだ決まっていない」のまま（あとで許可が出る場面を作る。#6）
+    public var grantsPermissionOnRequest: Bool = true
     
     // MARK: - Initialization
     public init() {}
@@ -28,6 +31,7 @@ public final class MockLocationService: LocationServiceProtocol {
     
     public func requestLocationPermission() {
         permissionRequestCallback?()
+        guard grantsPermissionOnRequest else { return }
         // Simulate permission granted by default in tests
         #if os(iOS)
         authorizationStatus = .authorizedWhenInUse
@@ -68,6 +72,11 @@ public final class MockLocationService: LocationServiceProtocol {
         isGPSSignalWeak = location.horizontalAccuracy > 50.0
     }
     
+    /// 端末の向きが変わったことにする（#6）
+    public func simulateHeadingUpdate(_ heading: Double?) {
+        currentHeading = heading
+    }
+    
     /// Simulate authorization status change
     public func simulateAuthorizationChange(_ status: CLAuthorizationStatus) {
         authorizationStatus = status
@@ -84,7 +93,9 @@ public final class MockLocationService: LocationServiceProtocol {
         authorizationStatus = .notDetermined
         isLocationUpdating = false
         isGPSSignalWeak = false
+        currentHeading = nil
         shouldThrowOnStartUpdates = false
+        grantsPermissionOnRequest = true
         errorToThrow = nil
         permissionRequestCallback = nil
         startUpdatesCallback = nil
