@@ -532,12 +532,14 @@ struct ExplorationViewModelTests {
         let map = createTestTreasureMap()
         exploration.mockNearestTreasure = map.treasures.first
         exploration.mockDistance = 50
-        _ = makeViewModel(locationService: location, explorationService: exploration, map: map)
+        // 画面が持っている間だけ知らせを受けるので、テストの終わりまで持っておく
+        let viewModel = makeViewModel(locationService: location, explorationService: exploration, map: map)
         
         location.simulateLocationUpdate(CLLocation(latitude: 35.7140, longitude: 139.7750))
         await waitUntil { !exploration.calculateDistanceCalls.isEmpty }
         try await Task.sleep(for: .milliseconds(50))
         #expect(exploration.calculateDistanceCalls.count == 1)
+        withExtendedLifetime(viewModel) {}
     }
     
     @Test("端末の向きが変わると、向きが画面に渡る")
