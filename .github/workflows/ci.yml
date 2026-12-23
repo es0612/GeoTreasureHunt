@@ -60,7 +60,6 @@ jobs:
           -destination "platform=iOS Simulator,id=$SIM_UDID" \
           CODE_SIGNING_ALLOWED=NO
 
-    # 画面操作テスト（GeoSonarHuntAppUITests）は、画面がつながるまで失敗するので外す（#5 で戻す）
     - name: Run app unit tests
       run: |
         xcodebuild test \
@@ -68,6 +67,21 @@ jobs:
           -scheme GeoSonarHuntApp \
           -destination "platform=iOS Simulator,id=$SIM_UDID" \
           -only-testing:GeoSonarHuntAppTests \
+          CODE_SIGNING_ALLOWED=NO
+
+    # 画面操作テストは、画面のつながり（AppNavigationUITests、#5）だけを流す。
+    # ほかの UI テストはテスト用のボタン（「テスト用宝発見」など）を前提にしていて、本体にはないので外している
+    - name: Run app navigation UI tests
+      run: |
+        xcrun simctl boot "$SIM_UDID" || true
+        xcrun simctl bootstatus "$SIM_UDID" -b
+        # 位置情報の確認を先に許可しておく（入っていなければ失敗するので、テスト側でも閉じる）
+        xcrun simctl privacy "$SIM_UDID" grant location com.geosohunt.app || true
+        xcodebuild test \
+          -project GeoSonarHunt.xcodeproj \
+          -scheme GeoSonarHuntApp \
+          -destination "platform=iOS Simulator,id=$SIM_UDID" \
+          -only-testing:GeoSonarHuntAppUITests/AppNavigationUITests \
           CODE_SIGNING_ALLOWED=NO
 
   lint:
