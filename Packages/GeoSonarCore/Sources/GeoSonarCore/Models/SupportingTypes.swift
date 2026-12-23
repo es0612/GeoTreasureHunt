@@ -63,11 +63,11 @@ public enum Difficulty: String, Codable, CaseIterable, Sendable {
     public var localizedDescription: String {
         switch self {
         case .easy:
-            return "Easy"
+            return "かんたん"
         case .medium:
-            return "Medium"
+            return "ふつう"
         case .hard:
-            return "Hard"
+            return "むずかしい"
         }
     }
 }
@@ -83,9 +83,9 @@ public enum ExplorationMode: String, CaseIterable, Sendable {
     public var localizedDescription: String {
         switch self {
         case .dowsing:
-            return "Dowsing Mode"
+            return "ダウジング"
         case .sonar:
-            return "Sonar Mode"
+            return "ソナー"
         }
     }
 }
@@ -162,15 +162,15 @@ public enum TutorialStep: String, CaseIterable, Codable, Sendable {
     public var localizedDescription: String {
         switch self {
         case .welcome:
-            return "Welcome"
+            return "ようこそ"
         case .dowsingExplanation:
-            return "Dowsing Mode"
+            return "ダウジング"
         case .sonarExplanation:
-            return "Sonar Mode"
+            return "ソナー"
         case .practiceMode:
-            return "Practice"
+            return "れんしゅう"
         case .completed:
-            return "Completed"
+            return "おわり"
         }
     }
     

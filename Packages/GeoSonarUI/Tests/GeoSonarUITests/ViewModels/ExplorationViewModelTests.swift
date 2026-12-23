@@ -602,4 +602,55 @@ struct ExplorationViewModelTests {
         try await Task.sleep(for: .milliseconds(100))
         #expect(location.isLocationUpdating == false)
     }
+    
+    // MARK: - 同じくらいの距離の宝で針がぶれない（#10）
+    
+    @Test("近さがほぼ同じ宝に入れ替わらず、10m 以上近くなったら切り替える")
+    @MainActor
+    func targetDoesNotFlipBetweenNearlyEqualTreasures() async throws {
+        let north = Treasure(
+            id: UUID(),
+            coordinate: CLLocationCoordinate2D(latitude: 35.001, longitude: 139.0),
+            name: "北の宝", description: "", points: 100, discoveryRadius: 10.0
+        )
+        let south = Treasure(
+            id: UUID(),
+            coordinate: CLLocationCoordinate2D(latitude: 34.999, longitude: 139.0),
+            name: "南の宝", description: "", points: 100, discoveryRadius: 10.0
+        )
+        let map = TreasureMap(
+            id: UUID(), name: "テスト", description: "",
+            region: MapRegion(
+                center: CLLocationCoordinate2D(latitude: 35.0, longitude: 139.0),
+                span: MapSpan(latitudeDelta: 0.01, longitudeDelta: 0.01)
+            ),
+            treasures: [north, south], difficulty: .easy
+        )
+        let location = MockLocationService()
+        let viewModel = ExplorationViewModel(
+            gameSession: createTestGameSession(),
+            treasureMap: map,
+            gameSettings: .default,
+            locationService: location,
+            explorationService: ExplorationService(),
+            feedbackService: MockFeedbackService(),
+            progressRepository: MockGameProgressRepository()
+        )
+        
+        // 少し南: 南の宝が近い（約 109m と 113m）
+        location.simulateLocationUpdate(CLLocation(latitude: 34.99998, longitude: 139.0))
+        await viewModel.handleLocationUpdate()
+        #expect(viewModel.nearestTreasure?.id == south.id)
+        
+        // 少し北へ: 北の宝が約 4m 近くなるが、10m に満たないので南のまま
+        location.simulateLocationUpdate(CLLocation(latitude: 35.00002, longitude: 139.0))
+        await viewModel.handleLocationUpdate()
+        #expect(viewModel.nearestTreasure?.id == south.id)
+        
+        // さらに北へ: 北の宝が約 22m 近くなったので切り替える
+        location.simulateLocationUpdate(CLLocation(latitude: 35.0001, longitude: 139.0))
+        await viewModel.handleLocationUpdate()
+        #expect(viewModel.nearestTreasure?.id == north.id)
+        #expect(viewModel.distanceToTreasure < 101)
+    }
 }

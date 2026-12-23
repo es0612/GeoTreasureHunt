@@ -209,18 +209,38 @@ public final class ExplorationViewModel: Sendable {
             return
         }
         
-        nearestTreasure = nearest
+        let target = keepCurrentTargetIfClose(candidate: nearest, from: currentLocation, among: undiscoveredTreasures)
+        nearestTreasure = target
         
         // Calculate distance and direction
         distanceToTreasure = explorationService.calculateDistance(
             from: currentLocation,
-            to: nearest.coordinate
+            to: target.coordinate
         )
         
         directionToTreasure = explorationService.calculateDirection(
             from: currentLocation,
-            to: nearest.coordinate
+            to: target.coordinate
         )
+    }
+    
+    /// 今追いかけている宝より、新しい候補が `targetSwitchMargin` m 以上近くなるまでは目当てを変えない。
+    /// 上野の中心では 2 つの宝がどちらも 143.2m で並び、少し動くだけで針が反対を向いていた（#10）
+    public static let targetSwitchMargin: Double = 10.0
+    
+    private func keepCurrentTargetIfClose(
+        candidate: Treasure,
+        from location: CLLocation,
+        among undiscovered: [Treasure]
+    ) -> Treasure {
+        guard let current = nearestTreasure,
+              current.id != candidate.id,
+              undiscovered.contains(where: { $0.id == current.id }) else {
+            return candidate
+        }
+        let currentDistance = explorationService.calculateDistance(from: location, to: current.coordinate)
+        let candidateDistance = explorationService.calculateDistance(from: location, to: candidate.coordinate)
+        return candidateDistance + Self.targetSwitchMargin <= currentDistance ? candidate : current
     }
     
     /// Updates game settings

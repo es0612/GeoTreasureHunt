@@ -60,7 +60,7 @@ public struct MapSelectionView: View {
                 .foregroundColor(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityLabel("Loading maps")
+        .accessibilityLabel("地図を読み込み中")
     }
     
     private func errorView(_ message: String) -> some View {
@@ -86,8 +86,8 @@ public struct MapSelectionView: View {
             .buttonStyle(.borderedProminent)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityLabel("Error loading maps")
-        .accessibilityHint("Double tap retry button to reload maps")
+        .accessibilityLabel("地図を読み込めませんでした")
+        .accessibilityHint("再試行のボタンで読み込み直します")
     }
     
     private var emptyStateView: some View {
@@ -105,7 +105,7 @@ public struct MapSelectionView: View {
                 .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .accessibilityLabel("No maps available")
+        .accessibilityLabel("地図がありません")
     }
     
     private var mapListView: some View {
@@ -121,7 +121,7 @@ public struct MapSelectionView: View {
             .padding(.vertical, 4)
         }
         .listStyle(.plain)
-        .accessibilityLabel("Available treasure maps")
+        .accessibilityLabel("宝の地図の一覧")
     }
 }
 
