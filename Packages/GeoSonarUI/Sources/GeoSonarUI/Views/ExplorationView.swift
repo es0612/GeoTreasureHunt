@@ -34,9 +34,8 @@ public struct ExplorationView: View {
                 Spacer()
                 
                 // Mode-specific Interface
+                // 方位磁石とソナーのボタンは下の札の上に寄せ、地図の上半分（公園の中心）をあける（#12）
                 modeInterfaceView
-                
-                Spacer()
                 
                 // Bottom Controls
                 bottomControlsView
@@ -94,8 +93,13 @@ public struct ExplorationView: View {
     }
     
     /// 地図の真ん中には方位磁石とソナーのボタンが重なり、公園の中心にいると現在地の点が隠れた（#12）。
-    /// 表示を 1.5 倍に広げて南へずらし、公園の中心が画面の上から 1/3 に来るようにする。
-    /// 公園の北の端は画面の上の端に、南の端は上から 2/3（下から 1/3）のところに来る。
+    /// 表示を 1.5 倍に広げ、公園の縦の長さの半分だけ南へずらして、公園の中心を画面の上のほうに出す。
+    /// 縦長の画面では MapKit が横幅に合わせて縦を広げるので、公園の北の端も画面に残る。
+    /// iPhone 17 Pro で 0.25 ずらしたときは、公園の中心が上から 395pt（方位磁石の丸は 302〜518pt）だった。
+    /// 0.5 では約 310pt になり、下に寄せた方位磁石（上の端が約 380pt）の上に出る見込み。
+    nonisolated static let southShift = 0.5
+    nonisolated static let spanScale = 1.5
+    
     nonisolated static func displayRegion(
         center: CLLocationCoordinate2D,
         latitudeDelta: Double,
@@ -103,12 +107,12 @@ public struct ExplorationView: View {
     ) -> MKCoordinateRegion {
         MKCoordinateRegion(
             center: CLLocationCoordinate2D(
-                latitude: center.latitude - latitudeDelta * 0.25,
+                latitude: center.latitude - latitudeDelta * southShift,
                 longitude: center.longitude
             ),
             span: MKCoordinateSpan(
-                latitudeDelta: latitudeDelta * 1.5,
-                longitudeDelta: longitudeDelta * 1.5
+                latitudeDelta: latitudeDelta * spanScale,
+                longitudeDelta: longitudeDelta * spanScale
             )
         )
     }
