@@ -31,7 +31,7 @@ struct ExplorationMapRegionTests {
         #expect(north >= 0)
         #expect(south <= 1)
         #expect(abs(north - 0) < 1e-9)
-        #expect(abs(south - 5.0 / 6.0) < 1e-9)
+        #expect(abs(south - 2.0 / 3.0) < 1e-9)
     }
 
     @Test("東西は動かさず、縦横の比は変えない")

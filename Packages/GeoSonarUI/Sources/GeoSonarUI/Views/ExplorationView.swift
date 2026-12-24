@@ -95,7 +95,7 @@ public struct ExplorationView: View {
     
     /// 地図の真ん中には方位磁石とソナーのボタンが重なり、公園の中心にいると現在地の点が隠れた（#12）。
     /// 表示を 1.5 倍に広げて南へずらし、公園の中心が画面の上から 1/3 に来るようにする。
-    /// 公園の北の端は画面の上の端に、南の端は下から 1/6 のところに来る。
+    /// 公園の北の端は画面の上の端に、南の端は上から 2/3（下から 1/3）のところに来る。
     nonisolated static func displayRegion(
         center: CLLocationCoordinate2D,
         latitudeDelta: Double,
