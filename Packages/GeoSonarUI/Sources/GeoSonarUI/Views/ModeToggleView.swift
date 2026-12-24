@@ -26,9 +26,10 @@ public struct ModeToggleView: View {
         // 2 つのボタンの高さをそろえる（アイコンの違いで、選択中の枠が 42pt と 37pt になっていた。#12）
         .fixedSize(horizontal: false, vertical: true)
         .padding(4)
+        // 薄い灰色だと、下の地図の道路名が「ダウジング」に透けて読みにくかった（#12）
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color.gray.opacity(0.2))
+                .fill(.regularMaterial)
         )
         .accessibilityElement(children: .contain)
         .accessibilityLabel("探し方の切り替え")
