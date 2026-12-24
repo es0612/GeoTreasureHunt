@@ -42,6 +42,8 @@ public struct ExplorationView: View {
                 bottomControlsView
             }
             .padding()
+            // 下の札とボタンが、地図の左下の「マップ」のロゴと「法的情報」のリンクに重なっていた（#12）
+            .padding(.bottom, 24)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .navigationTitle("宝探し")
@@ -81,16 +83,34 @@ public struct ExplorationView: View {
     // MARK: - Private Views
     
     private var mapView: some View {
-        Map(coordinateRegion: .constant(MKCoordinateRegion(
+        Map(coordinateRegion: .constant(Self.displayRegion(
             center: viewModel.treasureMap.region.center,
-            span: MKCoordinateSpan(
-                latitudeDelta: viewModel.treasureMap.region.span.latitudeDelta,
-                longitudeDelta: viewModel.treasureMap.region.span.longitudeDelta
-            )
+            latitudeDelta: viewModel.treasureMap.region.span.latitudeDelta,
+            longitudeDelta: viewModel.treasureMap.region.span.longitudeDelta
         )), showsUserLocation: true)
         .ignoresSafeArea()
         .accessibilityLabel("宝の地図")
         .accessibilityHint("今いる場所と、探す範囲を表示します")
+    }
+    
+    /// 地図の真ん中には方位磁石とソナーのボタンが重なり、公園の中心にいると現在地の点が隠れた（#12）。
+    /// 表示を 1.5 倍に広げて南へずらし、公園の中心が画面の上から 1/3 に来るようにする。
+    /// 公園の北の端は画面の上の端に、南の端は下から 1/6 のところに来る。
+    nonisolated static func displayRegion(
+        center: CLLocationCoordinate2D,
+        latitudeDelta: Double,
+        longitudeDelta: Double
+    ) -> MKCoordinateRegion {
+        MKCoordinateRegion(
+            center: CLLocationCoordinate2D(
+                latitude: center.latitude - latitudeDelta * 0.25,
+                longitude: center.longitude
+            ),
+            span: MKCoordinateSpan(
+                latitudeDelta: latitudeDelta * 1.5,
+                longitudeDelta: longitudeDelta * 1.5
+            )
+        )
     }
     
     private var topControlsView: some View {
@@ -175,8 +195,12 @@ public struct ExplorationView: View {
                     Image(systemName: "dot.radiowaves.left.and.right")
                         .font(.system(size: 40))
                     
-                    Text("ソナーピング送信")
+                    // 「ソナーピング送信」は大きな文字で語の途中で折れたので、見える文字は短くする（#12）。
+                    // 読み上げとテストは下の accessibilityLabel の「ソナーピング送信」のまま
+                    Text("ソナーを\n送る")
                         .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.8)
                 }
                 .foregroundColor(.white)
                 .frame(width: 160, height: 160)

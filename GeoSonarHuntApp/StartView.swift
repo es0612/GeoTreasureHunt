@@ -7,39 +7,14 @@ struct StartView: View {
     let onSettings: @MainActor () -> Void
 
     var body: some View {
-        VStack(spacing: 24) {
-            Spacer()
-
-            Image(systemName: "location.magnifyingglass")
-                .font(.system(size: 72))
-                .foregroundStyle(.tint)
-                .accessibilityHidden(true)
-
-            Text("Geo Sonar Hunt")
-                .font(.largeTitle)
-                .fontWeight(.bold)
-
-            Text("公園にかくれた宝を、ダウジングとソナーで探そう")
-                .font(.body)
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-
-            Spacer()
-
-            Button(action: onStart) {
-                Text("宝探しを始める")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 8)
+        // 大きな文字（AX5）では 1 画面に収まらないので、そのときだけスクロールさせる（#12）
+        GeometryReader { proxy in
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
             }
-            .buttonStyle(.borderedProminent)
-            .accessibilityIdentifier("startHuntButton")
-
-            Text("Version: \(GeoSonarCore.version)")
-                .font(.caption)
-                .foregroundStyle(.secondary)
+            .scrollBounceBehavior(.basedOnSize)
         }
-        .padding()
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button(action: onSettings) {
@@ -49,6 +24,47 @@ struct StartView: View {
                 .accessibilityIdentifier("settingsButton")
             }
         }
+    }
+
+    private var content: some View {
+        VStack(spacing: 24) {
+            Spacer(minLength: 0)
+
+            Image(systemName: "location.magnifyingglass")
+                .font(.system(size: 72))
+                .foregroundStyle(.tint)
+                .accessibilityHidden(true)
+
+            Text("Geo Sonar Hunt")
+                .font(.largeTitle)
+                .fontWeight(.bold)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Text("公園にかくれた宝を、ダウジングとソナーで探そう")
+                .font(.body)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Spacer(minLength: 0)
+
+            Button(action: onStart) {
+                Text("宝探しを始める")
+                    .font(.headline)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 8)
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("startHuntButton")
+
+            Text("バージョン \(GeoSonarCore.version)")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+        }
+        .padding()
     }
 }
 

@@ -268,11 +268,11 @@
 			};
 			buildConfigurationList = 31677D9759FE08A3521A6FB0 /* Build configuration list for PBXProject "GeoSonarHunt" */;
 			compatibilityVersion = "Xcode 14.0";
-			developmentRegion = en;
+			developmentRegion = ja;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
-				en,
+				ja,
 			);
 			mainGroup = B31715B874A731FF20C50404;
 			minimizedProjectReferenceProxies = 1;
