@@ -59,7 +59,7 @@ struct MapRowViewTests {
         _ = MapRowView(treasureMap: treasureMap) { }
         
         #expect(treasureMap.difficulty == .easy)
-        #expect(treasureMap.difficulty.localizedDescription == "Easy")
+        #expect(treasureMap.difficulty.localizedDescription == "かんたん")
     }
     
     @Test("MapRowView displays treasure count")

@@ -29,7 +29,7 @@ public struct ModeToggleView: View {
                 .fill(Color.gray.opacity(0.2))
         )
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Exploration mode selector")
+        .accessibilityLabel("探し方の切り替え")
     }
     
     private var dowsingButton: some View {
@@ -44,6 +44,8 @@ public struct ModeToggleView: View {
                 
                 Text(ExplorationMode.dowsing.localizedDescription)
                     .font(.system(size: 14, weight: .medium))
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .foregroundColor(ExplorationMode.dowsing == currentMode ? .white : .primary)
             .padding(.horizontal, 16)
@@ -55,8 +57,8 @@ public struct ModeToggleView: View {
             )
         }
         .buttonStyle(PlainButtonStyle())
-        .accessibilityLabel(ExplorationMode.dowsing.localizedDescription)
-        .accessibilityHint(ExplorationMode.dowsing == currentMode ? "Currently selected" : "Double tap to switch to dowsing mode")
+        .accessibilityLabel("ダウジングモード")
+        .accessibilityHint(ExplorationMode.dowsing == currentMode ? "選んでいます" : "ダブルタップでダウジングにする")
         .accessibilityAddTraits(ExplorationMode.dowsing == currentMode ? [.isButton, .isSelected] : .isButton)
     }
     
@@ -72,6 +74,8 @@ public struct ModeToggleView: View {
                 
                 Text(ExplorationMode.sonar.localizedDescription)
                     .font(.system(size: 14, weight: .medium))
+                    .lineLimit(1)
+                    .fixedSize()
             }
             .foregroundColor(ExplorationMode.sonar == currentMode ? .white : .primary)
             .padding(.horizontal, 16)
@@ -83,8 +87,8 @@ public struct ModeToggleView: View {
             )
         }
         .buttonStyle(PlainButtonStyle())
-        .accessibilityLabel(ExplorationMode.sonar.localizedDescription)
-        .accessibilityHint(ExplorationMode.sonar == currentMode ? "Currently selected" : "Double tap to switch to sonar mode")
+        .accessibilityLabel("ソナーモード")
+        .accessibilityHint(ExplorationMode.sonar == currentMode ? "選んでいます" : "ダブルタップでソナーにする")
         .accessibilityAddTraits(ExplorationMode.sonar == currentMode ? [.isButton, .isSelected] : .isButton)
     }
     

@@ -29,7 +29,8 @@ final class AppNavigationUITests: XCTestCase {
 
         dismissLocationAlertIfNeeded()
         XCTAssertTrue(app.navigationBars["宝探し"].waitForExistence(timeout: 10), "探索画面に進んでいない")
-        XCTAssertTrue(app.buttons["Check for treasure discovery"].exists, "探索画面に「宝を探す」がない")
+        XCTAssertTrue(app.buttons["宝を探す"].exists, "探索画面に「宝を探す」がない")
+        XCTAssertTrue(app.buttons["ソナーモード"].exists, "探し方の切り替えがない")
 
         app.navigationBars["宝探し"].buttons.firstMatch.tap()
         XCTAssertTrue(app.navigationBars["宝の地図"].waitForExistence(timeout: 10), "探索から地図選択に戻れない")

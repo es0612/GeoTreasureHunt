@@ -92,7 +92,7 @@ public struct MapRowView: View {
         .buttonStyle(PlainButtonStyle())
         .accessibilityElement(children: .combine)
         .accessibilityLabel(accessibilityLabel)
-        .accessibilityHint("Double tap to start exploring this treasure map")
+        .accessibilityHint("ダブルタップで、この地図で宝探しを始めます")
         .accessibilityAddTraits(.isButton)
     }
     
@@ -121,7 +121,7 @@ public struct MapRowView: View {
     }
     
     private var accessibilityLabel: String {
-        return "\(treasureMap.name), \(treasureMap.description), \(treasureMap.difficulty.localizedDescription) difficulty, \(treasureMap.treasures.count) treasures, \(treasureMap.totalPoints) total points"
+        return "\(treasureMap.name)、\(treasureMap.description)、むずかしさ \(treasureMap.difficulty.localizedDescription)、宝 \(treasureMap.treasures.count) こ、合計 \(treasureMap.totalPoints) ポイント"
     }
 }
 

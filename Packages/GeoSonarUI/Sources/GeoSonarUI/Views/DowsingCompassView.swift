@@ -46,13 +46,17 @@ public struct DowsingCompassView: View {
             directionLabel
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Dowsing compass")
-        .accessibilityValue("Treasure direction: \(directionDescription)")
-        .accessibilityHint("The needle points toward the nearest treasure")
+        .accessibilityLabel("ダウジングコンパス")
+        .accessibilityValue("宝は\(directionDescription)の方角")
+        .accessibilityHint("針はいちばん近い宝の方を指します")
     }
     
     private var compass: some View {
         ZStack {
+            // 地図の上で、針が地図の場所を指しているように見えないよう、計器として背景を付ける（#10）
+            Circle()
+                .fill(.ultraThinMaterial)
+                .frame(width: 216, height: 216)
             dial
             needle
             
@@ -123,7 +127,7 @@ public struct DowsingCompassView: View {
     }
     
     private var directionLabel: some View {
-        Text(directionDescription)
+        Text("宝は \(directionDescription)")
             .font(.system(size: 14, weight: .medium))
             .foregroundColor(.primary)
             .padding(.horizontal, 12)
@@ -150,7 +154,7 @@ public struct DowsingCompassView: View {
     }
     
     private var cardinalDirections: [String] {
-        return ["N", "E", "S", "W"]
+        return ["北", "東", "南", "西"]
     }
     
     private var directionDescription: String {
@@ -158,23 +162,23 @@ public struct DowsingCompassView: View {
         
         switch normalizedDir {
         case 0..<22.5, 337.5..<360:
-            return "North"
+            return "北"
         case 22.5..<67.5:
-            return "Northeast"
+            return "北東"
         case 67.5..<112.5:
-            return "East"
+            return "東"
         case 112.5..<157.5:
-            return "Southeast"
+            return "南東"
         case 157.5..<202.5:
-            return "South"
+            return "南"
         case 202.5..<247.5:
-            return "Southwest"
+            return "南西"
         case 247.5..<292.5:
-            return "West"
+            return "西"
         case 292.5..<337.5:
-            return "Northwest"
+            return "北西"
         default:
-            return "North"
+            return "北"
         }
     }
     

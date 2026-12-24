@@ -25,6 +25,8 @@ public struct ExplorationView: View {
             mapView
             
             // Main UI Overlay
+            // 地図の上に重ねる札とボタンは、文字を XXXL までにする。
+            // それより大きいと「発見済み」「宝を探す」が「…」で切れ、モードの切り替えが枠からはみ出した（#10）
             VStack {
                 // Top Controls
                 topControlsView
@@ -40,6 +42,7 @@ public struct ExplorationView: View {
                 bottomControlsView
             }
             .padding()
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .navigationTitle("宝探し")
 #if os(iOS)
@@ -72,7 +75,7 @@ public struct ExplorationView: View {
                 }
             }
         )
-        .accessibilityLabel("Exploration Screen")
+        .accessibilityLabel("探索画面")
     }
     
     // MARK: - Private Views
@@ -86,8 +89,8 @@ public struct ExplorationView: View {
             )
         )), showsUserLocation: true)
         .ignoresSafeArea()
-        .accessibilityLabel("Treasure map")
-        .accessibilityHint("Shows your current location and the exploration area")
+        .accessibilityLabel("宝の地図")
+        .accessibilityHint("今いる場所と、探す範囲を表示します")
     }
     
     private var topControlsView: some View {
@@ -157,7 +160,7 @@ public struct ExplorationView: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Dowsing mode interface")
+        .accessibilityLabel("ダウジング")
     }
     
     private var sonarInterface: some View {
@@ -183,8 +186,8 @@ public struct ExplorationView: View {
                 )
             }
             .buttonStyle(.plain)
-            .accessibilityLabel("Send sonar ping")
-            .accessibilityHint("Double tap to send a sonar ping and get distance feedback")
+            .accessibilityLabel("ソナーピング送信")
+            .accessibilityHint("ダブルタップで、宝までの近さを音と振動で知らせます")
             
             // Distance Information
             if viewModel.distanceToTreasure > 0 {
@@ -207,7 +210,7 @@ public struct ExplorationView: View {
             }
         }
         .accessibilityElement(children: .contain)
-        .accessibilityLabel("Sonar mode interface")
+        .accessibilityLabel("ソナー")
     }
     
     private var bottomControlsView: some View {
@@ -242,8 +245,8 @@ public struct ExplorationView: View {
                 }
             }
             .buttonStyle(.borderedProminent)
-            .accessibilityLabel("Check for treasure discovery")
-            .accessibilityHint("Double tap to check if you are close enough to discover a treasure")
+            .accessibilityLabel("宝を探す")
+            .accessibilityHint("ダブルタップで、宝が見つかる近さにいるか調べます")
         }
         .accessibilityElement(children: .contain)
     }

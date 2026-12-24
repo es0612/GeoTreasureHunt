@@ -15,7 +15,7 @@ struct ModeToggleViewTests {
         // Test that the view can be created with dowsing mode
         let currentMode: ExplorationMode = .dowsing
         #expect(currentMode == .dowsing)
-        #expect(currentMode.localizedDescription == "Dowsing Mode")
+        #expect(currentMode.localizedDescription == "ダウジング")
     }
     
     @Test("ModeToggleView displays sonar mode")
@@ -24,7 +24,7 @@ struct ModeToggleViewTests {
         
         let currentMode: ExplorationMode = .sonar
         #expect(currentMode == .sonar)
-        #expect(currentMode.localizedDescription == "Sonar Mode")
+        #expect(currentMode.localizedDescription == "ソナー")
     }
     
     @Test("ModeToggleView shows both mode options")
@@ -111,8 +111,8 @@ struct ModeToggleViewTests {
         _ = ModeToggleView(currentMode: .dowsing) { _ in }
         
         // Test accessibility descriptions exist
-        #expect(ExplorationMode.dowsing.localizedDescription == "Dowsing Mode")
-        #expect(ExplorationMode.sonar.localizedDescription == "Sonar Mode")
+        #expect(ExplorationMode.dowsing.localizedDescription == "ダウジング")
+        #expect(ExplorationMode.sonar.localizedDescription == "ソナー")
     }
     
     @Test("ModeToggleView supports accessibility actions")
