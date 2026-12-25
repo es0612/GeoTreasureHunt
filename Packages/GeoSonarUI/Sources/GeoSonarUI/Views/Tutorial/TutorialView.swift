@@ -23,11 +23,18 @@ public struct TutorialView: View {
     public var body: some View {
         // 大きな文字（AX5）では 1 画面に収まらないので、そのときだけスクロールさせる
         GeometryReader { proxy in
-            ScrollView {
-                content
-                    .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+            ScrollViewReader { scroller in
+                ScrollView {
+                    content
+                        .frame(maxWidth: .infinity, minHeight: proxy.size.height)
+                }
+                .scrollBounceBehavior(.basedOnSize)
+                // 大きな文字では、下の「つぎへ」まで送ったまま次のページが開き、「とばす」が画面の外に出ていた。
+                // ページが変わったら一番上へ戻す（#10）
+                .onChange(of: viewModel.currentStep) {
+                    scroller.scrollTo(Self.topAnchor, anchor: .top)
+                }
             }
-            .scrollBounceBehavior(.basedOnSize)
         }
         .task {
             await viewModel.loadTutorialState()
@@ -38,6 +45,8 @@ public struct TutorialView: View {
         .accessibilityIdentifier("tutorialView")
     }
 
+    private static let topAnchor = "tutorialTop"
+
     private var page: TutorialPage? {
         TutorialPage.page(for: viewModel.currentStep)
     }
@@ -46,12 +55,18 @@ public struct TutorialView: View {
         VStack(spacing: 24) {
             HStack {
                 Spacer()
-                Button("とばす") {
+                Button {
                     Task { await skip() }
+                } label: {
+                    // 押せる広さを 44pt にする（文字だけだと約 20pt だった）
+                    Text("とばす")
+                        .frame(minWidth: 44, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .accessibilityIdentifier("tutorialSkipButton")
                 .accessibilityHint("遊び方を閉じて、最初の画面に戻ります")
             }
+            .id(Self.topAnchor)
 
             Spacer(minLength: 0)
 

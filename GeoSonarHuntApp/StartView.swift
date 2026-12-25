@@ -64,6 +64,9 @@ struct StartView: View {
             Button(action: onHowToPlay) {
                 Label("遊び方", systemImage: "questionmark.circle")
                     .font(.body)
+                    // 押せる広さを 44pt にする（文字だけだと約 20pt だった）
+                    .frame(minHeight: 44)
+                    .contentShape(Rectangle())
             }
             .accessibilityIdentifier("howToPlayButton")
 
