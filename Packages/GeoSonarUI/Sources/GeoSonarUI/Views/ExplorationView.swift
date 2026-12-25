@@ -34,14 +34,15 @@ public struct ExplorationView: View {
                 Spacer()
                 
                 // Mode-specific Interface
+                // 方位磁石とソナーのボタンは下の札の上に寄せ、地図の上半分（公園の中心）をあける（#12）
                 modeInterfaceView
-                
-                Spacer()
                 
                 // Bottom Controls
                 bottomControlsView
             }
             .padding()
+            // 下の札とボタンが、地図の左下の「マップ」のロゴと「法的情報」のリンクに重なっていた（#12）
+            .padding(.bottom, 24)
             .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
         }
         .navigationTitle("宝探し")
@@ -81,16 +82,39 @@ public struct ExplorationView: View {
     // MARK: - Private Views
     
     private var mapView: some View {
-        Map(coordinateRegion: .constant(MKCoordinateRegion(
+        Map(coordinateRegion: .constant(Self.displayRegion(
             center: viewModel.treasureMap.region.center,
-            span: MKCoordinateSpan(
-                latitudeDelta: viewModel.treasureMap.region.span.latitudeDelta,
-                longitudeDelta: viewModel.treasureMap.region.span.longitudeDelta
-            )
+            latitudeDelta: viewModel.treasureMap.region.span.latitudeDelta,
+            longitudeDelta: viewModel.treasureMap.region.span.longitudeDelta
         )), showsUserLocation: true)
         .ignoresSafeArea()
         .accessibilityLabel("宝の地図")
         .accessibilityHint("今いる場所と、探す範囲を表示します")
+    }
+    
+    /// 地図の真ん中には方位磁石とソナーのボタンが重なり、公園の中心にいると現在地の点が隠れた（#12）。
+    /// 表示を 1.5 倍に広げ、公園の縦の長さの半分だけ南へずらして、公園の中心を画面の上のほうに出す。
+    /// 縦長の画面では MapKit が横幅に合わせて縦を広げるので、公園の北の端も画面に残る。
+    /// iPhone 17 Pro で 0.25 ずらしたときは、公園の中心が上から 395pt（方位磁石の丸は 302〜518pt）だった。
+    /// 0.5 では約 310pt になり、下に寄せた方位磁石（上の端が約 380pt）の上に出る見込み。
+    nonisolated static let southShift = 0.5
+    nonisolated static let spanScale = 1.5
+    
+    nonisolated static func displayRegion(
+        center: CLLocationCoordinate2D,
+        latitudeDelta: Double,
+        longitudeDelta: Double
+    ) -> MKCoordinateRegion {
+        MKCoordinateRegion(
+            center: CLLocationCoordinate2D(
+                latitude: center.latitude - latitudeDelta * southShift,
+                longitude: center.longitude
+            ),
+            span: MKCoordinateSpan(
+                latitudeDelta: latitudeDelta * spanScale,
+                longitudeDelta: longitudeDelta * spanScale
+            )
+        )
     }
     
     private var topControlsView: some View {
@@ -175,8 +199,12 @@ public struct ExplorationView: View {
                     Image(systemName: "dot.radiowaves.left.and.right")
                         .font(.system(size: 40))
                     
-                    Text("ソナーピング送信")
+                    // 「ソナーピング送信」は大きな文字で語の途中で折れたので、見える文字は短くする（#12）。
+                    // 読み上げとテストは下の accessibilityLabel の「ソナーピング送信」のまま
+                    Text("ソナーを\n送る")
                         .font(.headline)
+                        .multilineTextAlignment(.center)
+                        .minimumScaleFactor(0.8)
                 }
                 .foregroundColor(.white)
                 .frame(width: 160, height: 160)

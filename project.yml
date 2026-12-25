@@ -6,6 +6,9 @@ options:
   xcodeVersion: "15.0"
   createIntermediateGroups: true
   defaultConfig: Debug
+  # 日本語だけのアプリなので、基本の言語を ja にする。en のままだと、地図の「Legal」や
+  # 戻るボタン・現在地の読み上げなど、OS が出す文字が英語になった（#12）
+  developmentLanguage: ja
   
 configs:
   Debug: debug

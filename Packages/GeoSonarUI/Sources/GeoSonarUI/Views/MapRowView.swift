@@ -9,6 +9,7 @@ public struct MapRowView: View {
     
     private let treasureMap: TreasureMap
     private let action: () -> Void
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     
     // MARK: - Initialization
     
@@ -35,14 +36,15 @@ public struct MapRowView: View {
                     Text(treasureMap.name)
                         .font(.headline)
                         .foregroundColor(.primary)
-                        .lineLimit(1)
+                        .lineLimit(isLargeText ? 3 : 1)
                     
                     Text(treasureMap.description)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                         .lineLimit(2)
                     
-                    HStack(spacing: 12) {
+                    // 大きな文字（AX1〜AX5）では横に並ばず数字が欠けたので、縦に積む（#12）
+                    statsLayout {
                         // Difficulty badge
                         HStack(spacing: 4) {
                             Image(systemName: difficultyIcon)
@@ -55,8 +57,11 @@ public struct MapRowView: View {
                         .background(difficultyColor.opacity(0.2))
                         .foregroundColor(difficultyColor)
                         .clipShape(Capsule())
+                        .fixedSize()
                         
-                        Spacer()
+                        if !isLargeText {
+                            Spacer()
+                        }
                         
                         // Treasure count
                         HStack(spacing: 4) {
@@ -67,6 +72,7 @@ public struct MapRowView: View {
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
+                        .fixedSize()
                         
                         // Total points
                         HStack(spacing: 4) {
@@ -77,6 +83,7 @@ public struct MapRowView: View {
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
+                        .fixedSize()
                     }
                 }
                 
@@ -97,6 +104,16 @@ public struct MapRowView: View {
     }
     
     // MARK: - Private Computed Properties
+    
+    private var isLargeText: Bool {
+        dynamicTypeSize.isAccessibilitySize
+    }
+    
+    private var statsLayout: AnyLayout {
+        isLargeText
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+    }
     
     private var difficultyIcon: String {
         switch treasureMap.difficulty {

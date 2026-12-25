@@ -23,10 +23,13 @@ public struct ModeToggleView: View {
             dowsingButton
             sonarButton
         }
+        // 2 つのボタンの高さをそろえる（アイコンの違いで、選択中の枠が 42pt と 37pt になっていた。#12）
+        .fixedSize(horizontal: false, vertical: true)
         .padding(4)
+        // 薄い灰色だと、下の地図の道路名が「ダウジング」に透けて読みにくかった（#12）
         .background(
             RoundedRectangle(cornerRadius: 12)
-                .fill(Color.gray.opacity(0.2))
+                .fill(.regularMaterial)
         )
         .accessibilityElement(children: .contain)
         .accessibilityLabel("探し方の切り替え")
@@ -50,7 +53,7 @@ public struct ModeToggleView: View {
             .foregroundColor(ExplorationMode.dowsing == currentMode ? .white : .primary)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 8)
                     .fill(ExplorationMode.dowsing == currentMode ? Color.blue : Color.clear)
@@ -80,7 +83,7 @@ public struct ModeToggleView: View {
             .foregroundColor(ExplorationMode.sonar == currentMode ? .white : .primary)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            .frame(maxWidth: .infinity)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .background(
                 RoundedRectangle(cornerRadius: 8)
                     .fill(ExplorationMode.sonar == currentMode ? Color.blue : Color.clear)
