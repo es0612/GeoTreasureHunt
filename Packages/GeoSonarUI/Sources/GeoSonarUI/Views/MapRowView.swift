@@ -24,12 +24,16 @@ public struct MapRowView: View {
         Button(action: action) {
             HStack(spacing: 16) {
                 // Map icon
-                Image(systemName: "map.fill")
-                    .font(.title2)
-                    .foregroundColor(.blue)
-                    .frame(width: 40, height: 40)
-                    .background(Color.blue.opacity(0.1))
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                // 大きな文字（AX1〜AX5）では絵が 40pt の枠からはみ出して青い四角に見えたので、出さない（#12）
+                if !isLargeText {
+                    Image(systemName: "map.fill")
+                        .font(.title2)
+                        .foregroundColor(.blue)
+                        .frame(width: 40, height: 40)
+                        .background(Color.blue.opacity(0.1))
+                        .clipShape(RoundedRectangle(cornerRadius: 8))
+                        .accessibilityHidden(true)
+                }
                 
                 // Map details
                 VStack(alignment: .leading, spacing: 4) {
@@ -38,10 +42,11 @@ public struct MapRowView: View {
                         .foregroundColor(.primary)
                         .lineLimit(isLargeText ? 3 : 1)
                     
+                    // 説明文は標準の文字でも 2 行で「…」と切れていたので、行数で切らない（#12）
                     Text(treasureMap.description)
                         .font(.subheadline)
                         .foregroundColor(.secondary)
-                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
                     
                     // 大きな文字（AX1〜AX5）では横に並ばず数字が欠けたので、縦に積む（#12）
                     statsLayout {
