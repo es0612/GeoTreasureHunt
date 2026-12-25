@@ -64,9 +64,18 @@ public final class TutorialViewModel {
     /// Complete the tutorial
     public func completeTutorial() async {
         await tutorialService.markTutorialCompleted()
+        // 初回の印も消さないと shouldShowTutorial（初回 または 未完了）が true のままで、
+        // 最後まで見ても次の起動でまた出た（#10）
+        await tutorialService.markFirstLaunchCompleted()
         isTutorialCompleted = await tutorialService.isTutorialCompleted()
         currentStep = await tutorialService.getCurrentTutorialStep()
         shouldShowTutorial = await tutorialService.shouldShowTutorial()
+    }
+    
+    /// 起動画面の「遊び方」から開いたとき、最後まで見た後でも最初のページから見せる。
+    /// 完了の印は消さない（途中で閉じても、次の起動で勝手に出ないように）
+    public func startFromBeginning() async {
+        await goToStep(.welcome)
     }
     
     /// Reset the tutorial to initial state

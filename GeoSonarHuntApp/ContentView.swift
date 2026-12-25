@@ -8,10 +8,19 @@ struct ContentView: View {
     @State private var flow = AppFlowModel()
     @State private var dependencies = AppDependencies()
     @State private var settings: GameSettings = .default
+    /// 起動画面の「遊び方」から開いたときは、前に見終わっていても 1 ページ目から見せる
+    @State private var tutorialFromHelp = false
 
     var body: some View {
         NavigationStack(path: $flow.path) {
-            StartView(onStart: { flow.startHunt() }, onSettings: { flow.showSettings() })
+            StartView(
+                onStart: { flow.startHunt() },
+                onSettings: { flow.showSettings() },
+                onHowToPlay: {
+                    tutorialFromHelp = true
+                    flow.showTutorial()
+                }
+            )
                 .navigationDestination(for: AppRoute.self) { route in
                     destination(for: route)
                 }
@@ -20,8 +29,22 @@ struct ContentView: View {
             SettingsView(viewModel: dependencies.makeSettingsViewModel())
                 .presentationDragIndicator(.visible)
         }
+        .fullScreenCover(isPresented: $flow.isShowingTutorial) {
+            TutorialView(
+                viewModel: dependencies.makeTutorialViewModel(),
+                startFromBeginning: tutorialFromHelp,
+                onFinish: {
+                    tutorialFromHelp = false
+                    flow.finishTutorial()
+                }
+            )
+        }
         .task {
             settings = await dependencies.settingsRepository.loadSettings()
+            // 初めての起動（と、前回とちゅうで閉じたとき）は遊び方から始める（#10）
+            if await dependencies.tutorialService.shouldShowTutorial() {
+                flow.showTutorial()
+            }
         }
     }
 

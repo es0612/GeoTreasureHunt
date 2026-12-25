@@ -228,3 +228,32 @@ struct TutorialViewModelTests {
         #expect(viewModel.hasNextStep == false)
     }
 }
+/// 遊び方の画面から使う動き（#10）
+@Suite("TutorialViewModel 遊び方の画面")
+struct TutorialViewModelScreenTests {
+    @Test("最後まで見たら、初めての起動でも次からは出ない")
+    @MainActor func completeOnFirstLaunchStopsShowing() async {
+        let service = MockTutorialService(isFirstLaunch: true, isTutorialCompleted: false, currentTutorialStep: .practiceMode)
+        let viewModel = TutorialViewModel(tutorialService: service)
+        await viewModel.loadTutorialState()
+
+        await viewModel.completeTutorial()
+
+        #expect(viewModel.shouldShowTutorial == false)
+        #expect(service.markFirstLaunchCompletedCallCount == 1)
+        #expect(await service.shouldShowTutorial() == false)
+    }
+
+    @Test("「遊び方」から開くと、見終わった後でも 1 ページ目から。完了の印は残る")
+    @MainActor func startFromBeginningKeepsCompletion() async {
+        let service = MockTutorialService(isFirstLaunch: false, isTutorialCompleted: true, currentTutorialStep: .completed)
+        let viewModel = TutorialViewModel(tutorialService: service)
+        await viewModel.loadTutorialState()
+
+        await viewModel.startFromBeginning()
+
+        #expect(viewModel.currentStep == .welcome)
+        #expect(viewModel.isTutorialCompleted == true)
+        #expect(service.resetTutorialCallCount == 0)
+    }
+}
