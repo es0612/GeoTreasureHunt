@@ -5,6 +5,7 @@ import GeoSonarCore
 struct StartView: View {
     let onStart: @MainActor () -> Void
     let onSettings: @MainActor () -> Void
+    let onHowToPlay: @MainActor () -> Void
 
     var body: some View {
         // 大きな文字（AX5）では 1 画面に収まらないので、そのときだけスクロールさせる（#12）
@@ -60,6 +61,12 @@ struct StartView: View {
             .buttonStyle(.borderedProminent)
             .accessibilityIdentifier("startHuntButton")
 
+            Button(action: onHowToPlay) {
+                Label("遊び方", systemImage: "questionmark.circle")
+                    .font(.body)
+            }
+            .accessibilityIdentifier("howToPlayButton")
+
             Text("バージョン \(GeoSonarCore.version)")
                 .font(.caption)
                 .foregroundStyle(.secondary)
@@ -70,6 +77,6 @@ struct StartView: View {
 
 #Preview {
     NavigationStack {
-        StartView(onStart: {}, onSettings: {})
+        StartView(onStart: {}, onSettings: {}, onHowToPlay: {})
     }
 }

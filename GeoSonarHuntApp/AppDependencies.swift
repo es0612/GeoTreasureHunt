@@ -12,6 +12,7 @@ final class AppDependencies {
     let locationService = LocationService()
     let explorationService: ExplorationServiceProtocol = ExplorationService()
     let feedbackService: FeedbackServiceProtocol = FeedbackService()
+    let tutorialService: TutorialServiceProtocol = TutorialService()
 
     func makeMapSelectionViewModel() -> MapSelectionViewModel {
         MapSelectionViewModel(
@@ -30,6 +31,10 @@ final class AppDependencies {
             feedbackService: feedbackService,
             progressRepository: progressRepository
         )
+    }
+
+    func makeTutorialViewModel() -> TutorialViewModel {
+        TutorialViewModel(tutorialService: tutorialService)
     }
 
     func makeSettingsViewModel() -> SettingsViewModel {

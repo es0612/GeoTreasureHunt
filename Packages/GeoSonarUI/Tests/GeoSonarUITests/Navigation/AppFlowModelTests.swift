@@ -93,4 +93,22 @@ struct AppFlowModelTests {
         flow.returnToStart()
         #expect(flow.path.isEmpty)
     }
+
+    @Test("遊び方を開くと、設定のシートは閉じる（#10）")
+    func showTutorialClosesSettings() {
+        let flow = AppFlowModel()
+        flow.showSettings()
+        flow.showTutorial()
+        #expect(flow.isShowingTutorial)
+        #expect(!flow.isShowingSettings)
+    }
+
+    @Test("遊び方を閉じても、行き先はそのまま（起動画面に戻る）")
+    func finishTutorialKeepsPath() {
+        let flow = AppFlowModel()
+        flow.showTutorial()
+        flow.finishTutorial()
+        #expect(!flow.isShowingTutorial)
+        #expect(flow.path.isEmpty)
+    }
 }

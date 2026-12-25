@@ -74,7 +74,7 @@ jobs:
           -only-testing:GeoSonarHuntAppTests \
           CODE_SIGNING_ALLOWED=NO
 
-    # 画面操作テストは、画面のつながり（AppNavigationUITests、#5）だけを流す。
+    # 画面操作テストは、画面のつながり（AppNavigationUITests、#5）と初回の遊び方（FirstLaunchTutorialUITests、#10）だけを流す。
     # ほかの UI テストはテスト用のボタン（「テスト用宝発見」など）を前提にしていて、本体にはないので外している
     - name: Run app navigation UI tests
       run: |
@@ -87,6 +87,7 @@ jobs:
           -scheme GeoSonarHuntApp \
           -destination "platform=iOS Simulator,id=$SIM_UDID" \
           -only-testing:GeoSonarHuntAppUITests/AppNavigationUITests \
+          -only-testing:GeoSonarHuntAppUITests/FirstLaunchTutorialUITests \
           CODE_SIGNING_ALLOWED=NO
 
   lint:

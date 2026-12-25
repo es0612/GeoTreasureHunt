@@ -37,6 +37,8 @@ public enum AppRoute: Hashable, Sendable {
 public final class AppFlowModel {
     public var path: [AppRoute] = []
     public var isShowingSettings = false
+    /// 遊び方（チュートリアル）を全画面で出しているか（#10）
+    public var isShowingTutorial = false
 
     public init() {}
 
@@ -57,6 +59,17 @@ public final class AppFlowModel {
 
     public func showSettings() {
         isShowingSettings = true
+    }
+
+    /// 初めて起動したときと、起動画面の「遊び方」から開く
+    public func showTutorial() {
+        isShowingSettings = false
+        isShowingTutorial = true
+    }
+
+    /// 最後まで見た・とばしたときは、起動画面に戻る
+    public func finishTutorial() {
+        isShowingTutorial = false
     }
 
     public func returnToStart() {
