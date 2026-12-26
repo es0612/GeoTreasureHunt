@@ -68,7 +68,7 @@ public struct ErrorView: View {
             }
         }
         .padding(24)
-        .background(Color.white)
+        .background(.background)
         .cornerRadius(16)
         .shadow(radius: 8)
         .padding(.horizontal, 32)

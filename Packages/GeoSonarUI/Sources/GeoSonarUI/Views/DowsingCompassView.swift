@@ -10,12 +10,22 @@ public struct DowsingCompassView: View {
     private let direction: Double
     /// 端末が向いている方角。nil なら北を上にしたまま描く（#6）
     private let heading: Double?
+    /// 計器の直径。画面の低い iPhone では小さくして、地図の見える所を残す（#12）
+    private let diameter: CGFloat
+    
+    nonisolated static let standardDiameter: CGFloat = 220
     
     // MARK: - Initialization
     
-    public init(direction: Double, heading: Double? = nil) {
+    public init(direction: Double, heading: Double? = nil, diameter: CGFloat = 220) {
         self.direction = direction
         self.heading = heading
+        self.diameter = diameter
+    }
+    
+    /// 標準の直径（220pt）に対する倍率。文字の大きさは変えず、丸・目盛り・針だけに掛ける
+    private var scale: CGFloat {
+        diameter / Self.standardDiameter
     }
     
     /// 針の回し方。端末の向きを引くと、針が画面の上（端末の正面）から見た宝の向きを指す
@@ -56,7 +66,7 @@ public struct DowsingCompassView: View {
             // 地図の上で、針が地図の場所を指しているように見えないよう、計器として背景を付ける（#10）
             Circle()
                 .fill(.ultraThinMaterial)
-                .frame(width: 216, height: 216)
+                .frame(width: 216 * scale, height: 216 * scale)
             dial
             needle
             
@@ -65,7 +75,7 @@ public struct DowsingCompassView: View {
                 .fill(Color.primary)
                 .frame(width: 6, height: 6)
         }
-        .frame(width: 220, height: 220)
+        .frame(width: diameter, height: diameter)
     }
     
     private var dial: some View {
@@ -73,19 +83,19 @@ public struct DowsingCompassView: View {
             // Outer compass ring
             Circle()
                 .stroke(Color.gray.opacity(0.6), lineWidth: 2)
-                .frame(width: 200, height: 200)
+                .frame(width: 200 * scale, height: 200 * scale)
             
             // Compass rose background
             Circle()
                 .fill(Color.gray.opacity(0.2))
-                .frame(width: 180, height: 180)
+                .frame(width: 180 * scale, height: 180 * scale)
             
             // Cardinal direction markers
             ForEach(0..<4) { index in
                 Rectangle()
                     .fill(Color.gray.opacity(0.7))
-                    .frame(width: 2, height: 20)
-                    .offset(y: -80)
+                    .frame(width: 2, height: 20 * scale)
+                    .offset(y: -80 * scale)
                     .rotationEffect(.degrees(Double(index) * 90))
             }
             
@@ -94,7 +104,7 @@ public struct DowsingCompassView: View {
                 Text(label)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(.secondary)
-                    .offset(y: -65)
+                    .offset(y: -65 * scale)
                     .rotationEffect(.degrees(Double(index) * 90))
             }
         }
@@ -108,14 +118,14 @@ public struct DowsingCompassView: View {
             // Needle shaft
             RoundedRectangle(cornerRadius: 2)
                 .fill(Color.red)
-                .frame(width: 4, height: 60)
-                .offset(y: -20)
+                .frame(width: 4, height: 60 * scale)
+                .offset(y: -20 * scale)
             
             // Needle point
             Triangle()
                 .fill(Color.red)
                 .frame(width: 12, height: 16)
-                .offset(y: -58)
+                .offset(y: -58 * scale)
             
             // Needle base
             Circle()
@@ -134,7 +144,8 @@ public struct DowsingCompassView: View {
             .padding(.vertical, 6)
             .background(
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.white)
+                    // 白で塗ると、暗い表示では文字も白くなって読めなかった（#12）
+                    .fill(.regularMaterial)
                     .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
             )
     }
