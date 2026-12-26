@@ -134,7 +134,8 @@ public struct DowsingCompassView: View {
             .padding(.vertical, 6)
             .background(
                 RoundedRectangle(cornerRadius: 8)
-                    .fill(Color.white)
+                    // 白で塗ると、暗い表示では文字も白くなって読めなかった（#12）
+                    .fill(.regularMaterial)
                     .shadow(color: .black.opacity(0.1), radius: 2, x: 0, y: 1)
             )
     }

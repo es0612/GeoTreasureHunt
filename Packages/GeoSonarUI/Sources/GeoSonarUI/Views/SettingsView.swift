@@ -30,7 +30,7 @@ public struct SettingsView: View {
                 if viewModel.isLoading {
                     ProgressView("設定を読み込み中...")
                         .frame(maxWidth: .infinity, maxHeight: .infinity)
-                        .background(Color.white.opacity(0.8))
+                        .background(.background.opacity(0.8))
                 }
             }
         }
