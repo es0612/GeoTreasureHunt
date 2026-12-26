@@ -61,9 +61,9 @@ final class ComprehensiveIntegrationTests: XCTestCase {
     // MARK: - 要件1: マップと宝物管理の検証
     
     private func verifyMapAndTreasureManagement() {
-        // 1.1: 5つのデフォルト宝の地図のリスト表示
+        // 1.1: デフォルトの宝の地図（上野公園・新宿御苑の 2 つ）のリスト表示
         let mapCells = app.cells
-        XCTAssertGreaterThanOrEqual(mapCells.count, 5, "5つ以上のデフォルト地図が表示されない")
+        XCTAssertGreaterThanOrEqual(mapCells.count, 2, "2 つのデフォルト地図が表示されない")
         
         // 1.2: 地図選択とローカルストレージからの宝の位置読み込み
         let firstMap = mapCells.firstMatch
