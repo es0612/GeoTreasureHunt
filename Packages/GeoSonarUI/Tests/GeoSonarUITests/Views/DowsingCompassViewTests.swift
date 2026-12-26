@@ -226,4 +226,30 @@ struct DowsingCompassViewTests {
         #expect(DowsingCompassView.dialRotation(heading: 90) == 270)
         #expect(DowsingCompassView.dialRotation(heading: 0) == 0)
     }
+    
+    @Test("方角の文字は、置く位置と文字盤の回転を打ち消して正立する", arguments: [0.0, 45.0, 90.0, 270.0])
+    func labelsStayUpright(heading: Double) {
+        let dial = DowsingCompassView.dialRotation(heading: heading)
+        for index in 0..<4 {
+            let label = DowsingCompassView.labelRotation(index: index, dialRotation: dial)
+            let total = DowsingCompassView.normalize(label + Double(index) * 90 + dial)
+            #expect(total == 0, "index \(index), heading \(heading)")
+        }
+    }
+    
+    @Test("文字盤を回さないとき、東の文字は 90 度、南は 180 度だけ逆に回す")
+    func labelRotationValues() {
+        #expect(DowsingCompassView.labelRotation(index: 0, dialRotation: 0) == 0)
+        #expect(DowsingCompassView.labelRotation(index: 1, dialRotation: 0) == -90)
+        #expect(DowsingCompassView.labelRotation(index: 2, dialRotation: 0) == -180)
+    }
+    
+    @Test("端末が真東を通っても、東の文字の回転は値が飛ばない（アニメーションで 1 回転しない）")
+    func labelRotationIsContinuous() {
+        let before = DowsingCompassView.labelRotation(
+            index: 1, dialRotation: DowsingCompassView.dialRotation(heading: 85))
+        let after = DowsingCompassView.labelRotation(
+            index: 1, dialRotation: DowsingCompassView.dialRotation(heading: 95))
+        #expect(abs(after - before) == 10)
+    }
 }
