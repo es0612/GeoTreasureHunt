@@ -39,8 +39,10 @@ public struct DowsingCompassView: View {
     }
     
     /// 方角の文字そのものの回転。円周上の位置（index × 90）と文字盤の回転を打ち消し、文字を正立させる。
+    /// 0〜360 度に丸めない。丸めると、たとえば「東」は端末が真東を通るときに 355 → 0 と値が飛び、
+    /// 文字盤と一緒に動くアニメーションで文字がその場で 1 回転する。
     nonisolated static func labelRotation(index: Int, dialRotation: Double) -> Double {
-        normalize(-(Double(index) * 90 + dialRotation))
+        -(Double(index) * 90 + dialRotation)
     }
     
     nonisolated static func normalize(_ degrees: Double) -> Double {
