@@ -38,6 +38,11 @@ public struct DowsingCompassView: View {
         normalize(-(heading ?? 0))
     }
     
+    /// 方角の文字そのものの回転。円周上の位置（index × 90）と文字盤の回転を打ち消し、文字を正立させる。
+    nonisolated static func labelRotation(index: Int, dialRotation: Double) -> Double {
+        normalize(-(Double(index) * 90 + dialRotation))
+    }
+    
     nonisolated static func normalize(_ degrees: Double) -> Double {
         var normalized = degrees.truncatingRemainder(dividingBy: 360)
         if normalized < 0 {
@@ -101,9 +106,12 @@ public struct DowsingCompassView: View {
             
             // Cardinal direction labels
             ForEach(Array(cardinalDirections.enumerated()), id: \.offset) { index, label in
+                // 文字は円周上へ回して置くが、文字そのものは逆に回して常に正立させる（#18）。
+                // 回さないと「東」「西」が横向き、「南」が逆さになっていた。
                 Text(label)
                     .font(.system(size: 12, weight: .semibold))
                     .foregroundColor(.secondary)
+                    .rotationEffect(.degrees(Self.labelRotation(index: index, dialRotation: dialRotation)))
                     .offset(y: -65 * scale)
                     .rotationEffect(.degrees(Double(index) * 90))
             }
